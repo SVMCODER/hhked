@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HHKED | Transmission Log</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Bitcount+Single:wght@100..900&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<!-- Primary SEO -->
+<title>HHKED Private Limited | Leading IT, Software & Digital Solutions Company in India</title>
+
+<meta name="description" content="HHKED Private Limited is a leading IT company in India delivering software development, web & app solutions, digital transformation, and enterprise technology services." />
+
+<meta name="keywords" content="HHKED Private Limited, HHKED Pvt Ltd, HHKED IT company, software development company India, IT services India, digital transformation company, web app development company, enterprise technology solutions" />
+
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+
+<link rel="canonical" href="https://hhked.com/" />
+
+<!-- Open Graph (Google + Social Proof) -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="HHKED Private Limited | Leading IT & Software Company" />
+<meta property="og:description" content="Enterprise-grade IT services, software development, and digital solutions by HHKED Private Limited." />
+<meta property="og:url" content="https://hhked.com/" />
+<meta property="og:image" content="https://hhked.com/og-image.png" />
+
+<!-- Twitter -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="HHKED Private Limited | IT & Software Solutions" />
+<meta name="twitter:description" content="Software development, IT services, and digital transformation by HHKED Private Limited." />
+<meta name="twitter:image" content="https://hhked.com/og-image.png" />
+
+<!-- Apple Touch Icons -->
+<link rel="apple-touch-icon" sizes="57x57" href="/apple-icon-57x57.png">
+<link rel="apple-touch-icon" sizes="60x60" href="/apple-icon-60x60.png">
+<link rel="apple-touch-icon" sizes="72x72" href="/apple-icon-72x72.png">
+<link rel="apple-touch-icon" sizes="76x76" href="/apple-icon-76x76.png">
+<link rel="apple-touch-icon" sizes="114x114" href="/apple-icon-114x114.png">
+<link rel="apple-touch-icon" sizes="120x120" href="/apple-icon-120x120.png">
+<link rel="apple-touch-icon" sizes="144x144" href="/apple-icon-144x144.png">
+<link rel="apple-touch-icon" sizes="152x152" href="/apple-icon-152x152.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-icon-180x180.png">
+
+<!-- Android & Favicons -->
+<link rel="icon" type="image/png" sizes="192x192" href="/android-icon-192x192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+
+<!-- PWA -->
+<link rel="manifest" href="/manifest.json">
+
+<!-- Microsoft -->
+<meta name="msapplication-TileColor" content="#ffffff">
+<meta name="msapplication-TileImage" content="/ms-icon-144x144.png">
+
+<meta name="theme-color" content="#ffffff">
+
+<!-- Organization + Local SEO Schema -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "HHKED Private Limited",
+  "alternateName": "HHKED Pvt Ltd",
+  "url": "https://hhked.com",
+  "logo": "https://hhked.com/logo.png",
+  "description": "HHKED Private Limited is a leading IT and software development company in India providing digital and enterprise technology solutions.",
+  "sameAs": []
+}
+</script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            black: '#050505',
+                            dark: '#0a0a0a',
+                            panel: '#111111',
+                            purple: '#D8B4FE', 
+                            glow: '#A855F7',
+                            dim: '#4c1d95',
+                        }
+                    },
+                    fontFamily: {
+                        'heading': ['"Bitcount single"', 'cursive'],
+                        'body': ['"Outfit"', 'sans-serif'],
+                        'mono': ['"JetBrains Mono"', 'monospace'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* CORE STYLES FROM MAIN PAGE */
+        body {
+            background-color: #050505;
+            color: #e5e5e5;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #D8B4FE; }
+
+        .glass-panel {
+            background: rgba(10, 10, 10, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-clip {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+            transition: all 0.3s ease;
+        }
+        .btn-clip:active { transform: scale(0.98); }
+
+        /* FORUM SPECIFIC STYLES */
+        .content-body p { margin-bottom: 1.5rem; line-height: 1.8; color: #d1d5db; }
+        .content-body h2 { font-family: 'Bitcount single', sans-serif; font-size: 1.5rem; color: white; margin-top: 2rem; margin-bottom: 1rem; }
+        .content-body ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1.5rem; color: #9ca3af; }
+        .content-body img { border-radius: 0.5rem; border: 1px solid #333; margin: 2rem 0; width: 100%; }
+        .content-body blockquote { border-left: 2px solid #D8B4FE; padding-left: 1rem; margin-left: 0; font-style: italic; color: #9ca3af; background: rgba(216, 180, 254, 0.05); padding: 1rem; }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-purple selection:text-black flex flex-col min-h-screen">
+
+    <div id="invest-modal" class="fixed inset-0 z-[100] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="toggleInvestModal()"></div>
+        
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-lg p-6">
+            <div class="bg-brand-dark border border-brand-purple p-8 relative shadow-[0_0_50px_rgba(168,85,247,0.15)]">
+                <div class="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-brand-purple"></div>
+                <div class="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-brand-purple"></div>
+                <div class="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-brand-purple"></div>
+                <div class="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-brand-purple"></div>
+
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="font-heading text-2xl text-white">CAPITAL INJECTION</h3>
+                    <button onclick="toggleInvestModal()" class="text-gray-500 hover:text-red-500 transition-colors">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+
+                <form class="space-y-4" onsubmit="handleInvest(event)">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-[10px] uppercase tracking-widest text-gray-500 mb-1 block">Full Name</label>
+                            <input type="text" required class="w-full bg-brand-panel border border-gray-800 focus:border-brand-purple text-white p-3 outline-none transition-colors text-sm">
+                        </div>
+                        <div>
+                            <label class="text-[10px] uppercase tracking-widest text-gray-500 mb-1 block">Phone</label>
+                            <input type="tel" required class="w-full bg-brand-panel border border-gray-800 focus:border-brand-purple text-white p-3 outline-none transition-colors text-sm">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="text-[10px] uppercase tracking-widest text-gray-500 mb-1 block">Email Address</label>
+                        <input type="email" required class="w-full bg-brand-panel border border-gray-800 focus:border-brand-purple text-white p-3 outline-none transition-colors text-sm">
+                    </div>
+
+                    <div>
+                        <label class="text-[10px] uppercase tracking-widest text-brand-purple mb-1 block">Investment Tier (INR)</label>
+                        <select class="w-full bg-brand-panel border border-gray-800 focus:border-brand-purple text-white p-3 outline-none transition-colors text-sm">
+                            <option value="50000">50,000</option>
+                            <option value="100000">1,00,000</option>
+                            <option value="1000000">10,00,000</option>
+                            <option value="10000000">1,00,00,000+</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="w-full bg-brand-purple text-black font-heading text-lg py-3 hover:bg-white transition-colors mt-4">
+                        INITIATE TRANSFER
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <nav class="fixed top-0 w-full z-40 glass-panel">
+        <div class="container mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="flex flex-col cursor-pointer" onclick="window.location.href='index.html'">
+                <span class="text-2xl font-heading font-bold tracking-tighter text-white">HHKED<span class="text-brand-purple">.</span>PVT</span>
+                <span class="text-[0.6rem] text-gray-500 tracking-[0.3em] font-mono">FORUMS</span>
+            </div>
+            
+            <div class="hidden md:flex gap-8 items-center">
+                <a href="index.html" class="text-xs font-bold hover:text-brand-purple tracking-widest transition-colors"><i class="fa-solid fa-arrow-left mr-2"></i> RETURN TO BASE</a>
+                <button onclick="toggleInvestModal()" class="bg-brand-purple text-black px-6 py-2 text-xs font-heading hover:bg-white transition-all btn-clip">
+                    <i class="fa-solid fa-coins mr-2"></i> INVEST
+                </button>
+            </div>
+
+            <button class="md:hidden text-white text-2xl" onclick="toggleMobileMenu()">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div id="mobile-menu" class="fixed inset-0 bg-brand-black z-50 transform translate-x-full transition-transform duration-500 flex flex-col justify-center items-center gap-8">
+        <button class="absolute top-6 right-6 text-2xl text-gray-400" onclick="toggleMobileMenu()"><i class="fa-solid fa-xmark"></i></button>
+        <a href="index.html" class="text-2xl font-heading hover:text-brand-purple">HOME</a>
+        <button onclick="toggleMobileMenu(); toggleInvestModal()" class="text-2xl font-heading text-brand-purple hover:text-white">INVEST</button>
+    </div>
+
+    <main class="flex-grow pt-32 pb-20 px-6 relative bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]">
+        <div class="max-w-4xl mx-auto">
+            
+            <div class="flex items-center gap-2 mb-8 text-xs font-mono text-gray-500">
+                <span class="text-brand-purple">root</span>
+                <span>/</span>
+                <span>archives</span>
+                <span>/</span>
+                <span id="doc-id-display" class="text-gray-300">loading...</span>
+            </div>
+
+            <div class="bg-[#0a0a0a] border border-gray-800 p-8 md:p-12 relative shadow-[0_0_40px_rgba(0,0,0,0.5)] min-h-[500px]">
+                
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-brand-purple to-transparent opacity-50"></div>
+                <div class="absolute top-4 right-4 flex gap-1">
+                    <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
+                    <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse delay-75"></div>
+                    <div class="w-2 h-2 rounded-full bg-red-500 animate-pulse delay-150"></div>
+                </div>
+
+                <div id="content-area">
+                    <div class="flex flex-col items-center justify-center h-[300px] text-brand-purple font-heading animate-pulse">
+                        <i class="fa-solid fa-satellite-dish text-4xl mb-4"></i>
+                        <span class="text-xl tracking-widest">DECRYPTING TRANSMISSION...</span>
+                        <span class="text-xs font-mono text-gray-600 mt-2">Establishing secure uplink</span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-8 flex justify-between items-center border-t border-gray-900 pt-6">
+                <a href="index.html" class="text-gray-500 hover:text-brand-purple transition-colors text-sm font-heading">
+                    <i class="fa-solid fa-chevron-left"></i> PREVIOUS
+                </a>
+                <button onclick="shareLink()" class="text-gray-500 hover:text-white transition-colors text-sm font-heading uppercase">
+                    Share Link <i class="fa-solid fa-share-nodes ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="border-t border-gray-900 py-12 bg-[#020202] text-sm mt-auto">
+        <div class="container mx-auto px-6 grid md:grid-cols-4 gap-12">
+            <div>
+                <h4 class="text-white font-heading text-xl mb-4">HHKED PVT LTD</h4>
+                <p class="text-gray-600 mb-2">Beyond Reality</p>
+                <p class="text-gray-600">Agra, Uttar Pradesh, India</p>
+            </div>
+            <div>
+                <h4 class="text-white font-heading mb-4 text-lg">SITEMAP</h4>
+                <ul class="text-gray-600 space-y-2">
+                    <li><a href="/" class="hover:text-brand-purple transition-colors">Home</a></li>
+                    <li><a href="/#projects" class="hover:text-brand-purple transition-colors">Ventures</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white font-heading mb-4 text-lg">LEGAL</h4>
+                <ul class="text-gray-600 space-y-2">
+                    <li><a href="privacy" class="hover:text-brand-purple transition-colors">Privacy Policy</a></li>
+                    <li><a href="terms" class="hover:text-brand-purple transition-colors">Terms of Service</a></li>
+                </ul>
+            </div>
+            <div class="text-right flex flex-col justify-between">
+                <div class="space-x-6 text-xl">
+                    <i class="fa-brands fa-twitter text-gray-600 hover:text-white cursor-pointer transition-colors"></i>
+                    <i class="fa-brands fa-instagram text-gray-600 hover:text-white cursor-pointer transition-colors"></i>
+                    <i class="fa-brands fa-linkedin text-gray-600 hover:text-white cursor-pointer transition-colors"></i>
+                </div>
+                <p class="text-gray-700 mt-6 font-mono text-xs">&copy; 2026 HHKED. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+<div id="share-modal" class="fixed inset-0 z-[110] hidden flex items-center justify-center p-6">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-md" onclick="closeShareModal()"></div>
+    <div class="bg-brand-dark border border-brand-purple p-6 relative w-full max-w-sm shadow-[0_0_30px_rgba(168,85,247,0.2)]">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 bg-brand-purple/20 flex items-center justify-center border border-brand-purple/40">
+                <i class="fa-solid fa-link text-brand-purple text-xl"></i>
+            </div>
+            <div>
+                <h4 class="font-heading text-white text-lg">UPLINK COPIED</h4>
+                <p class="text-[10px] text-gray-500 font-mono uppercase tracking-widest">Encrypted URL in clipboard</p>
+            </div>
+        </div>
+        <button onclick="closeShareModal()" class="w-full mt-6 bg-brand-purple text-black font-heading py-2 text-sm hover:bg-white transition-colors">
+            ACKNOWLEDGE
+        </button>
+    </div>
+</div>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <script>
+        // --- UI FUNCTIONS ---
+        function toggleInvestModal() {
+            const modal = document.getElementById('invest-modal');
+            if (modal.classList.contains('hidden')) {
+                modal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            } else {
+                modal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('translate-x-full');
+        }
+
+        function handleInvest(e) {
+            e.preventDefault();
+            alert("Signal Received. Secure channel initiated.");
+            toggleInvestModal();
+        }
+
+        function shareLink() {
+    // Copy the URL to clipboard
+    navigator.clipboard.writeText(window.location.href).then(() => {
+        const shareModal = document.getElementById('share-modal');
+        
+        // Show Modal
+        shareModal.classList.remove('hidden');
+        
+        // Auto-close after 4 seconds if they don't click acknowledge
+        setTimeout(() => {
+            closeShareModal();
+        }, 4000);
+    });
+}
+
+function closeShareModal() {
+    const shareModal = document.getElementById('share-modal');
+    shareModal.classList.add('hidden');
+}
+
+
+       
+    </script>
+    <script type="text/javascript" charset="utf-8" src='fonts.google.com.js'></script>
+</body>
+</html>

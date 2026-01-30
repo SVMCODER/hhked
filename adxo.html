@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>HHKED // SYSTEM CORE</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Outfit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            black: '#050505',
+                            dark: '#0a0a0a',
+                            panel: '#111111',
+                            purple: '#D8B4FE', 
+                            danger: '#ef4444',
+                            success: '#22c55e'
+                        }
+                    },
+                    fontFamily: {
+                        'heading': ['"DotGothic16"', 'sans-serif'],
+                        'body': ['"Outfit"', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* CORE RESET & MOBILE OPTIMIZATION */
+        body {
+            background-color: #050505;
+            color: #e5e5e5;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #050505; }
+        ::-webkit-scrollbar-thumb { background: #333; border-radius: 2px; }
+
+        /* UTILS */
+        .glass-panel {
+            background: rgba(17, 17, 17, 0.9);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        .input-field {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            color: white;
+            padding: 12px;
+            width: 100%;
+            outline: none;
+            transition: all 0.3s;
+            font-family: 'Outfit', sans-serif;
+            font-size: 14px;
+        }
+        
+        .input-field:focus { border-color: #D8B4FE; box-shadow: 0 0 15px rgba(216, 180, 254, 0.1); }
+
+        /* CUSTOM SELECT */
+        .custom-select-wrapper { position: relative; user-select: none; width: 100%; }
+        .custom-select {
+            position: relative; display: flex; flex-direction: column;
+        }
+        .custom-select__trigger {
+            position: relative; display: flex; align-items: center; justify-content: space-between;
+            padding: 12px; background: #0a0a0a; border: 1px solid #333; cursor: pointer;
+            color: #aaa; transition: all 0.3s;
+        }
+        .custom-select__trigger:hover { border-color: #666; }
+        .custom-options {
+            position: absolute; display: block; top: 100%; left: 0; right: 0;
+            border: 1px solid #333; border-top: 0; background: #0a0a0a; transition: all 0.3s;
+            opacity: 0; visibility: hidden; pointer-events: none; z-index: 50;
+        }
+        .custom-select.open .custom-options { opacity: 1; visibility: visible; pointer-events: all; }
+        .custom-option {
+            position: relative; display: block; padding: 10px 12px; font-size: 14px;
+            color: #aaa; cursor: pointer; transition: all 0.2s;
+        }
+        .custom-option:hover { background: #D8B4FE; color: black; }
+        .custom-option.selected { background: #1a1a1a; color: #D8B4FE; }
+
+        /* BOTTOM NAV */
+        .bottom-nav-item {
+            position: relative;
+            transition: all 0.3s;
+            opacity: 0.5;
+        }
+        .bottom-nav-item.active { opacity: 1; color: #D8B4FE; }
+        .bottom-nav-item.active::after {
+            content: ''; position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+            width: 40px; height: 2px; background: #D8B4FE; box-shadow: 0 0 10px #D8B4FE;
+        }
+
+        /* MODALS */
+        .modal-enter { opacity: 0; transform: scale(0.95); }
+        .modal-enter-active { opacity: 1; transform: scale(1); transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+        .modal-exit { opacity: 1; transform: scale(1); }
+        .modal-exit-active { opacity: 0; transform: scale(0.95); transition: all 0.2s ease-in; }
+
+        /* GLITCH TEXT */
+        .glitch-text { position: relative; }
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        }
+        .glitch-text::before { left: 2px; text-shadow: -1px 0 #ff00c1; clip: rect(44px, 450px, 56px, 0); animation: glitch-anim 5s infinite linear alternate-reverse; }
+        .glitch-text::after { left: -2px; text-shadow: -1px 0 #00fff9; clip: rect(44px, 450px, 56px, 0); animation: glitch-anim2 5s infinite linear alternate-reverse; }
+        @keyframes glitch-anim { 0% { clip: rect(30px, 9999px, 10px, 0); } 100% { clip: rect(10px, 9999px, 80px, 0); } }
+    </style>
+</head>
+<body class="flex flex-col h-screen max-w-md mx-auto border-x border-gray-900 shadow-2xl relative">
+
+    <div id="loader" class="fixed inset-0 z-[100] bg-black flex flex-col items-center justify-center transition-opacity duration-500">
+        <i class="fa-solid fa-microchip text-4xl text-brand-purple animate-pulse mb-4"></i>
+        <div class="font-heading text-xl tracking-widest text-white">AUTHENTICATING</div>
+        <div class="text-[10px] text-gray-500 font-mono mt-2">ESTABLISHING SECURE HANDSHAKE</div>
+    </div>
+
+    <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 z-[90] glass-panel px-6 py-3 rounded-full flex items-center gap-3 transition-all duration-300 translate-y-[-150%]">
+        <div id="toast-icon" class="w-2 h-2 rounded-full bg-brand-purple animate-pulse"></div>
+        <span id="toast-msg" class="text-xs font-heading tracking-wider text-white">OPERATION SUCCESSFUL</span>
+    </div>
+
+    <div id="login-screen" class="absolute inset-0 z-50 bg-brand-black flex flex-col items-center justify-center p-8">
+        <div class="w-full max-w-xs space-y-8">
+            <div class="text-center">
+                <h1 class="text-4xl font-heading text-white glitch-text mb-2" data-text="HHKED//ADMIN">HHKED//ADMIN</h1>
+                <p class="text-gray-500 text-xs font-mono tracking-[0.2em]">RESTRICTED ACCESS LEVEL 5</p>
+            </div>
+
+            <form id="login-form" class="space-y-4">
+                <div class="relative">
+                    <i class="fa-solid fa-user absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-600 text-xs"></i>
+                    <input type="email" id="email" class="input-field pl-10 rounded" placeholder="OPERATOR ID" required autocomplete="off">
+                </div>
+                <div class="relative">
+                    <i class="fa-solid fa-key absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-600 text-xs"></i>
+                    <input type="password" id="password" class="input-field pl-10 rounded" placeholder="ACCESS KEY" required>
+                </div>
+                <button type="submit" class="w-full bg-brand-purple text-black font-heading py-3 mt-4 hover:bg-white transition-colors relative overflow-hidden group">
+                    <span class="relative z-10">INITIATE SESSION</span>
+                </button>
+            </form>
+            <p id="login-error" class="text-brand-danger text-center text-xs font-mono hidden"></p>
+        </div>
+    </div>
+
+    <div id="app-interface" class="flex-1 flex flex-col h-full hidden bg-brand-black">
+        
+        <header class="h-16 glass-panel flex items-center justify-between px-6 z-20 shrink-0">
+            <div>
+                <h2 class="text-xl font-heading text-white">COMMAND</h2>
+                <div class="flex items-center gap-2">
+                    <div class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></div>
+                    <span class="text-[10px] text-gray-500 font-mono">LIVE UPLINK</span>
+                </div>
+            </div>
+            <button onclick="logout()" class="text-gray-500 hover:text-brand-danger transition-colors">
+                <i class="fa-solid fa-power-off text-lg"></i>
+            </button>
+        </header>
+
+        <main class="flex-1 overflow-y-auto pb-24 relative custom-scrollbar">
+            
+            <div id="view-dashboard" class="p-6 space-y-6 fade-in">
+                <div class="glass-panel p-5 rounded-xl border border-gray-800">
+                    <div class="flex items-center justify-between mb-4 border-b border-gray-800 pb-2">
+                        <h3 class="font-heading text-white">NEW TRANSMISSION</h3>
+                        <i class="fa-solid fa-pen-to-square text-brand-purple"></i>
+                    </div>
+                    
+                    <form id="create-post-form" class="space-y-4">
+                        <div class="custom-select-wrapper">
+                            <div class="custom-select" id="create-type-select">
+                                <div class="custom-select__trigger rounded">
+                                    <span id="selected-type-text">Select Protocol</span>
+                                    <i class="fa-solid fa-caret-down text-xs"></i>
+                                </div>
+                                <div class="custom-options rounded shadow-xl">
+                                    <span class="custom-option" data-value="news">News Update</span>
+                                    <span class="custom-option" data-value="blog">Engineering Log</span>
+                                    <span class="custom-option" data-value="community">Community Intel</span>
+                                </div>
+                            </div>
+                            <input type="hidden" id="p-type" required>
+                        </div>
+
+                        <input type="text" id="p-title" class="input-field rounded" placeholder="Header Title" required>
+                        <input type="url" id="p-image" class="input-field rounded" placeholder="Visual Data URL (Optional)">
+                        <textarea id="p-content" rows="4" class="input-field rounded resize-none" placeholder="Transmission Content..." required></textarea>
+                        
+                        <button type="submit" class="w-full border border-brand-purple text-brand-purple hover:bg-brand-purple hover:text-black font-heading py-3 transition-all text-sm rounded">
+                            UPLOAD TO NETWORK
+                        </button>
+                    </form>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="glass-panel p-4 rounded-xl text-center">
+                        <div class="text-2xl font-heading text-white" id="stat-posts">0</div>
+                        <div class="text-[10px] text-gray-500 uppercase">Total Posts</div>
+                    </div>
+                    <div class="glass-panel p-4 rounded-xl text-center">
+                        <div class="text-2xl font-heading text-brand-purple" id="stat-invest">0</div>
+                        <div class="text-[10px] text-gray-500 uppercase">Investors</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="view-posts" class="p-6 space-y-4 hidden fade-in">
+                <h3 class="font-heading text-gray-500 text-xs mb-2">ARCHIVE DATABASE</h3>
+                <div id="posts-container" class="space-y-3 pb-10">
+                    <div class="text-center text-gray-600 mt-10 font-mono text-xs">Syncing Database...</div>
+                </div>
+            </div>
+
+            <div id="view-inbox" class="p-6 hidden fade-in">
+                
+                <div class="flex mb-6 bg-[#111] p-1 rounded-lg border border-gray-800">
+                    <button onclick="switchInbox('investments')" id="tab-invest" class="flex-1 py-2 text-xs font-bold text-black bg-brand-purple rounded transition-all">INVEST</button>
+                    <button onclick="switchInbox('contacts')" id="tab-contact" class="flex-1 py-2 text-xs font-bold text-gray-500 rounded transition-all">CONTACTS</button>
+                </div>
+
+                <div id="inbox-list" class="space-y-3">
+                    </div>
+            </div>
+
+        </main>
+
+        <nav class="h-16 glass-panel border-t border-gray-800 flex justify-around items-center z-30 shrink-0">
+            <button onclick="navigate('dashboard')" class="bottom-nav-item active flex flex-col items-center gap-1 p-2 w-16" id="nav-dashboard">
+                <i class="fa-solid fa-terminal text-lg"></i>
+            </button>
+            <button onclick="navigate('posts')" class="bottom-nav-item flex flex-col items-center gap-1 p-2 w-16" id="nav-posts">
+                <i class="fa-solid fa-layer-group text-lg"></i>
+            </button>
+            <button onclick="navigate('inbox')" class="bottom-nav-item flex flex-col items-center gap-1 p-2 w-16" id="nav-inbox">
+                <i class="fa-solid fa-inbox text-lg"></i>
+            </button>
+        </nav>
+    </div>
+
+    <div id="edit-modal" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeModal('edit-modal')"></div>
+        <div class="absolute bottom-0 left-0 right-0 bg-[#111] border-t border-brand-purple rounded-t-2xl p-6 transition-transform transform translate-y-full duration-300" id="edit-sheet">
+            <div class="w-12 h-1 bg-gray-700 rounded-full mx-auto mb-6"></div>
+            <h3 class="font-heading text-white mb-4">MODIFY DATA</h3>
+            <form id="edit-form" class="space-y-4">
+                <input type="hidden" id="edit-id">
+                <input type="text" id="edit-title" class="input-field rounded" placeholder="Title">
+                <textarea id="edit-content" rows="4" class="input-field rounded"></textarea>
+                <div class="flex gap-3 mt-4">
+                    <button type="button" onclick="closeModal('edit-modal')" class="flex-1 py-3 border border-gray-700 text-gray-400 font-heading text-sm rounded">CANCEL</button>
+                    <button type="submit" class="flex-1 py-3 bg-brand-purple text-black font-heading text-sm rounded">SAVE CHANGES</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="view-modal" class="fixed inset-0 z-[60] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeModal('view-modal')"></div>
+        <div class="bg-[#111] border border-gray-800 p-6 rounded-xl w-full max-w-sm relative z-10 shadow-[0_0_30px_rgba(216,180,254,0.1)]">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <h3 class="font-heading text-white text-xl" id="view-name">Loading...</h3>
+                    <p class="text-brand-purple text-xs font-mono mt-1" id="view-email">...</p>
+                    <p class="text-gray-500 text-xs font-mono mt-1" id="view-phone">...</p>
+                </div>
+                <div class="bg-gray-800 px-2 py-1 rounded text-[10px] text-white font-mono" id="view-amt">N/A</div>
+            </div>
+            <div class="bg-black p-4 rounded border border-gray-800 min-h-[100px]">
+                <p class="text-gray-300 text-sm leading-relaxed" id="view-msg">...</p>
+            </div>
+            <button onclick="closeModal('view-modal')" class="w-full mt-6 bg-white text-black font-heading py-3 rounded hover:bg-brand-purple transition-colors">CLOSE</button>
+        </div>
+    </div>
+
+    <script>
+        // --- CONFIGURATION ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJM8JYnc72moeA4KbXp6SIQaTwVDXLOi4",
+            authDomain: "austek-india.firebaseapp.com",
+            databaseURL: "https://austek-india-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "austek-india",
+            storageBucket: "austek-india.firebasestorage.app",
+            messagingSenderId: "592682307409",
+            appId: "1:592682307409:web:06b722cd6cf0ce4baf8d70",
+            measurementId: "G-LJKEB6J5VX"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // --- GLOBAL STATE ---
+        let currentInboxTab = 'investments';
+
+        // --- AUTH LOGIC ---
+        auth.onAuthStateChanged(user => {
+            const loader = document.getElementById('loader');
+            const login = document.getElementById('login-screen');
+            const app = document.getElementById('app-interface');
+            
+            loader.classList.add('opacity-0');
+            setTimeout(() => loader.classList.add('hidden'), 500);
+
+            if (user && user.email === 'shaurya@loves.ojash') {
+                login.classList.add('hidden');
+                app.classList.remove('hidden');
+                initApp();
+            } else {
+                if(user) auth.signOut();
+                login.classList.remove('hidden');
+                app.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+
+            if(email === "shaurya@loves.ojash" && pass === "Ojashwi0508") {
+                auth.signInWithEmailAndPassword(email, pass).catch(err => {
+                    if(err.code === 'auth/user-not-found') {
+                        auth.createUserWithEmailAndPassword(email, pass).then(() => location.reload());
+                    } else {
+                        showError(err.message);
+                    }
+                });
+            } else {
+                showError("ACCESS DENIED: INVALID CREDENTIALS");
+            }
+        });
+
+        function logout() { auth.signOut(); }
+        function showError(msg) {
+            const el = document.getElementById('login-error');
+            el.textContent = msg;
+            el.classList.remove('hidden');
+        }
+
+        // --- NAVIGATION ---
+        function navigate(viewId) {
+            // Update Tab Styles
+            document.querySelectorAll('.bottom-nav-item').forEach(el => el.classList.remove('active'));
+            document.getElementById(`nav-${viewId}`).classList.add('active');
+
+            // Hide all Views
+            ['dashboard', 'posts', 'inbox'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+            });
+
+            // Show Selected View
+            const selected = document.getElementById(`view-${viewId}`);
+            selected.classList.remove('hidden');
+            
+            // Trigger animation
+            selected.classList.remove('fade-in');
+            void selected.offsetWidth; // trigger reflow
+            selected.classList.add('fade-in');
+        }
+
+        // --- CORE APP LOGIC ---
+        function initApp() {
+            setupCustomSelect();
+            fetchPosts();
+            fetchInbox();
+            
+            // Listeners for Realtime updates on Dashboard Stats
+            db.collection('posts').onSnapshot(snap => document.getElementById('stat-posts').innerText = snap.size);
+            db.collection('investments').onSnapshot(snap => document.getElementById('stat-invest').innerText = snap.size);
+        }
+
+        // --- POSTS MANAGEMENT ---
+        document.getElementById('create-post-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const type = document.getElementById('p-type').value;
+            
+            if(!type) { showToast('ERROR: SELECT PROTOCOL', true); return; }
+
+            const data = {
+                type: type,
+                title: document.getElementById('p-title').value,
+                content: document.getElementById('p-content').value,
+                image: document.getElementById('p-image').value,
+                views: 0,
+                createdAt: Date.now(),
+                timestamp: firebase.firestore.FieldValue.serverTimestamp()
+            };
+
+            db.collection('posts').add(data).then(() => {
+                showToast('TRANSMISSION UPLOADED');
+                document.getElementById('create-post-form').reset();
+                document.getElementById('selected-type-text').innerText = "Select Protocol";
+                document.getElementById('p-type').value = "";
+                navigate('posts'); // Switch to list view
+            }).catch(err => showToast('UPLOAD FAILED', true));
+        });
+
+        function fetchPosts() {
+            db.collection('posts').orderBy('timestamp', 'desc').onSnapshot(snap => {
+                const container = document.getElementById('posts-container');
+                container.innerHTML = '';
+                
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    const color = d.type === 'news' ? 'text-brand-purple' : (d.type === 'blog' ? 'text-blue-400' : 'text-green-400');
+                    
+                    const html = `
+                    <div class="glass-panel p-4 rounded-lg border border-gray-800 relative group transition-all active:scale-[0.98]">
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[10px] font-mono uppercase border border-gray-700 px-2 py-0.5 rounded ${color}">${d.type}</span>
+                            <div class="flex gap-3">
+                                <button onclick="openEditModal('${doc.id}')" class="text-gray-500 hover:text-white"><i class="fa-solid fa-pencil"></i></button>
+                                <button onclick="deleteDoc('posts', '${doc.id}')" class="text-gray-500 hover:text-brand-danger"><i class="fa-solid fa-trash"></i></button>
+                            </div>
+                        </div>
+                        <h4 class="text-white font-bold leading-tight mb-1">${d.title}</h4>
+                        <p class="text-gray-500 text-xs line-clamp-2">${d.content}</p>
+                        <div class="mt-3 pt-3 border-t border-gray-800 flex justify-between items-center text-[10px] text-gray-600 font-mono">
+                            <span>ID: ${doc.id.substring(0, 6)}...</span>
+                            <span><i class="fa-solid fa-eye mr-1"></i> ${d.views}</span>
+                        </div>
+                    </div>`;
+                    container.innerHTML += html;
+                });
+            });
+        }
+
+        // --- INBOX MANAGEMENT ---
+        function switchInbox(type) {
+            currentInboxTab = type;
+            
+            // Update UI
+            document.getElementById('tab-invest').className = type === 'investments' 
+                ? 'flex-1 py-2 text-xs font-bold text-black bg-brand-purple rounded transition-all shadow-[0_0_10px_rgba(168,85,247,0.5)]'
+                : 'flex-1 py-2 text-xs font-bold text-gray-500 rounded transition-all hover:text-white';
+            
+            document.getElementById('tab-contact').className = type === 'contacts' 
+                ? 'flex-1 py-2 text-xs font-bold text-black bg-brand-purple rounded transition-all shadow-[0_0_10px_rgba(168,85,247,0.5)]'
+                : 'flex-1 py-2 text-xs font-bold text-gray-500 rounded transition-all hover:text-white';
+
+            fetchInbox();
+        }
+
+        function fetchInbox() {
+            const container = document.getElementById('inbox-list');
+            container.innerHTML = '<div class="text-center text-gray-600 mt-10 text-xs animate-pulse">Decrypting Signal...</div>';
+
+            db.collection(currentInboxTab).orderBy('timestamp', 'desc').onSnapshot(snap => {
+                container.innerHTML = '';
+                if(snap.empty) {
+                    container.innerHTML = '<div class="text-center text-gray-600 mt-10 text-xs">No Data Found</div>';
+                    return;
+                }
+
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    // Sanitize data
+                    const name = d.name || 'Unknown';
+                    const amount = d.amount ? `INR ${parseInt(d.amount).toLocaleString()}` : null;
+                    const date = d.timestamp ? new Date(d.timestamp.toDate()).toLocaleDateString() : 'N/A';
+
+                    const html = `
+                    <div class="glass-panel p-4 rounded-lg border border-gray-800 flex justify-between items-center cursor-pointer hover:border-gray-600 transition-colors" onclick="openViewModal('${doc.id}', '${currentInboxTab}')">
+                        <div>
+                            <div class="text-white text-sm font-bold flex items-center gap-2">
+                                ${name} 
+                                ${amount ? `<span class="bg-green-900/30 text-green-500 text-[9px] px-1 rounded">${amount}</span>` : ''}
+                            </div>
+                            <div class="text-gray-500 text-[10px] mt-0.5">${date}</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-gray-600 text-xs"></i>
+                    </div>`;
+                    container.innerHTML += html;
+                });
+            });
+        }
+
+        // --- ACTIONS (DELETE, EDIT, VIEW) ---
+
+        function deleteDoc(collection, id) {
+            if(confirm("CONFIRM DELETION? This action is irreversible.")) {
+                db.collection(collection).doc(id).delete()
+                    .then(() => showToast('FILE ERASED'))
+                    .catch(() => showToast('DELETION FAILED', true));
+            }
+        }
+
+        // Edit Modal
+        let currentEditId = null;
+        function openEditModal(id) {
+            currentEditId = id;
+            const modal = document.getElementById('edit-modal');
+            const sheet = document.getElementById('edit-sheet');
+            
+            // Fetch current data
+            db.collection('posts').doc(id).get().then(doc => {
+                if(doc.exists) {
+                    const d = doc.data();
+                    document.getElementById('edit-title').value = d.title;
+                    document.getElementById('edit-content').value = d.content;
+                    
+                    modal.classList.remove('hidden');
+                    // Small delay for animation
+                    setTimeout(() => {
+                        sheet.classList.remove('translate-y-full');
+                    }, 10);
+                }
+            });
+        }
+
+        document.getElementById('edit-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if(!currentEditId) return;
+
+            db.collection('posts').doc(currentEditId).update({
+                title: document.getElementById('edit-title').value,
+                content: document.getElementById('edit-content').value
+            }).then(() => {
+                closeModal('edit-modal');
+                showToast('DATA REWRITTEN');
+            });
+        });
+
+        // View Modal
+        function openViewModal(id, collection) {
+            db.collection(collection).doc(id).get().then(doc => {
+                if(doc.exists) {
+                    const d = doc.data();
+                    document.getElementById('view-name').innerText = d.name || 'Unknown';
+                    document.getElementById('view-email').innerText = d.email || 'No Email';
+                    document.getElementById('view-phone').innerText = d.phone || '';
+                    document.getElementById('view-msg').innerText = d.message || 'No content provided.';
+                    
+                    const amtEl = document.getElementById('view-amt');
+                    if(d.amount) {
+                        amtEl.innerText = `INR ${parseInt(d.amount).toLocaleString()}`;
+                        amtEl.classList.remove('hidden');
+                    } else {
+                        amtEl.classList.add('hidden');
+                    }
+
+                    document.getElementById('view-modal').classList.remove('hidden');
+                }
+            });
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if(modalId === 'edit-modal') {
+                document.getElementById('edit-sheet').classList.add('translate-y-full');
+                setTimeout(() => modal.classList.add('hidden'), 300);
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // --- UTILS & UI COMPONENTS ---
+
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const txt = document.getElementById('toast-msg');
+
+            txt.innerText = msg;
+            icon.classList.remove('bg-brand-purple', 'bg-red-500');
+            icon.classList.add(isError ? 'bg-red-500' : 'bg-brand-purple');
+            
+            toast.classList.remove('translate-y-[-150%]');
+            setTimeout(() => {
+                toast.classList.add('translate-y-[-150%]');
+            }, 3000);
+        }
+
+        function setupCustomSelect() {
+            const wrapper = document.querySelector('.custom-select');
+            if(!wrapper) return;
+
+            wrapper.addEventListener('click', function() {
+                this.classList.toggle('open');
+            });
+
+            const options = document.querySelectorAll('.custom-option');
+            options.forEach(option => {
+                option.addEventListener('click', function() {
+                    if (!this.classList.contains('selected')) {
+                        // Reset
+                        this.parentNode.querySelector('.custom-option.selected')?.classList.remove('selected');
+                        // Set new
+                        this.classList.add('selected');
+                        // Update trigger text
+                        this.closest('.custom-select').querySelector('.custom-select__trigger span').textContent = this.textContent;
+                        // Update Hidden Input
+                        document.getElementById('p-type').value = this.getAttribute('data-value');
+                    }
+                });
+            });
+
+            // Close on outside click
+            window.addEventListener('click', function(e) {
+                if (!wrapper.contains(e.target)) {
+                    wrapper.classList.remove('open');
+                }
+            });
+        }
+    </script>
+</body>
+</html>

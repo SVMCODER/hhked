@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HHKED PRIVATE LIMITED | Future Archive</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=JetBrains+Mono:wght@400&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            black: '#050505',
+                            dark: '#0a0a0a',
+                            panel: '#111111',
+                            purple: '#D8B4FE',
+                            glow: '#A855F7',
+                            dim: '#4c1d95'
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['"Inter"', 'sans-serif'],       /* Clean & Good */
+                        'pixel': ['"Silkscreen"', 'cursive'],    /* Bit Count */
+                        'mono': ['"JetBrains Mono"', 'monospace'], /* Tech details */
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glitch': 'glitch 1s linear infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        glitch: {
+                            '2%, 64%': { transform: 'translate(2px,0) skew(0deg)' },
+                            '4%, 60%': { transform: 'translate(-2px,0) skew(0deg)' },
+                            '62%': { transform: 'translate(0,0) skew(5deg)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* CORE RESET */
+        body {
+            background-color: #050505;
+            color: #d4d4d4; /* Softer white for readability */
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            cursor: crosshair;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050505;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #D8B4FE;
+        }
+
+        /* TYPOGRAPHY CLASSES */
+        .bit-font { font-family: 'Silkscreen', cursive; letter-spacing: 0.05em; }
+        .tech-font { font-family: 'JetBrains Mono', monospace; }
+        
+        /* GLITCH TEXT EFFECT */
+        .glitch-text {
+            position: relative;
+        }
+        .glitch-text::before, .glitch-text::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #050505;
+        }
+        .glitch-text::before {
+            left: 2px;
+            text-shadow: -1px 0 #D8B4FE;
+            clip: rect(24px, 550px, 90px, 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+        .glitch-text::after {
+            left: -2px;
+            text-shadow: -1px 0 #A855F7;
+            clip: rect(85px, 550px, 140px, 0);
+            animation: glitch-anim 2.5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(12px, 9999px, 86px, 0); }
+            100% { clip: rect(44px, 9999px, 16px, 0); }
+        }
+        @keyframes glitch-anim-2 {
+            0% { clip: rect(82px, 9999px, 36px, 0); }
+            100% { clip: rect(4px, 9999px, 96px, 0); }
+        }
+
+        /* UTILITIES */
+        .glass-panel {
+            background: rgba(10, 10, 10, 0.7);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(216, 180, 254, 0.1);
+        }
+
+        /* BACKGROUND CANVAS */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        /* SECTION REVEALS */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* CUSTOM UI SYSTEM */
+        .custom-ui-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .custom-ui-backdrop.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        .custom-modal {
+            background: #0a0a0a;
+            border: 1px solid #D8B4FE;
+            padding: 2rem;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+        }
+        .corner-decor {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border: 2px solid #D8B4FE;
+        }
+        .c-tl { top: -2px; left: -2px; border-bottom: 0; border-right: 0; }
+        .c-tr { top: -2px; right: -2px; border-bottom: 0; border-left: 0; }
+        .c-bl { bottom: -2px; left: -2px; border-top: 0; border-right: 0; }
+        .c-br { bottom: -2px; right: -2px; border-top: 0; border-left: 0; }
+
+        .btn-clip {
+            clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-brand-purple selection:text-black">
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div id="ui-layer" class="custom-ui-backdrop">
+        <div class="custom-modal">
+            <div class="corner-decor c-tl"></div>
+            <div class="corner-decor c-tr"></div>
+            <div class="corner-decor c-bl"></div>
+            <div class="corner-decor c-br"></div>
+            <h3 id="ui-title" class="text-xl bit-font text-brand-purple mb-2">SYSTEM ALERT</h3>
+            <p id="ui-message" class="text-gray-400 text-sm mb-6 leading-relaxed">System initialized successfully.</p>
+            <div class="flex justify-end gap-4">
+                <button onclick="closeUI()" class="tech-font text-xs uppercase tracking-widest hover:text-brand-purple transition-colors">Dismiss</button>
+                <button id="ui-action" class="bg-brand-purple text-black tech-font text-xs px-4 py-2 uppercase tracking-widest hover:bg-white transition-colors font-bold">Proceed</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="fixed top-0 w-full z-50 glass-panel">
+        <div class="container mx-auto px-6 h-20 flex justify-between items-center">
+            <div class="flex flex-col">
+                <span class="text-2xl bit-font tracking-tight text-white">HHKED<span class="text-brand-purple">.</span>PVT</span>
+                <span class="text-[0.6rem] tech-font text-gray-500 tracking-wider">CIN: U46524UP2026PTC241168</span>
+            </div>
+            
+            <div class="hidden md:flex gap-8 items-center">
+                <a href="#vision" class="text-xs font-semibold hover:text-brand-purple tracking-widest transition-colors">VISION</a>
+                <a href="#projects" class="text-xs font-semibold hover:text-brand-purple tracking-widest transition-colors">PROJECTS</a>
+                <a href="#lab" class="text-xs font-semibold hover:text-brand-purple tracking-widest transition-colors">R&D LAB</a>
+                <button onclick="showContact()" class="border border-brand-purple text-brand-purple px-6 py-2 text-xs font-bold hover:bg-brand-purple hover:text-black transition-all btn-clip">
+                    INITIATE CONTACT
+                </button>
+            </div>
+
+            <button class="md:hidden text-brand-purple text-xl" onclick="toggleMobileMenu()">
+                <i class="fa-solid fa-bars-staggered"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div id="mobile-menu" class="fixed inset-0 bg-brand-black z-40 transform translate-x-full transition-transform duration-500 flex flex-col justify-center items-center gap-8">
+        <button class="absolute top-6 right-6 text-2xl text-gray-400" onclick="toggleMobileMenu()"><i class="fa-solid fa-xmark"></i></button>
+        <a href="#vision" onclick="toggleMobileMenu()" class="text-2xl bit-font hover:text-brand-purple">VISION</a>
+        <a href="#projects" onclick="toggleMobileMenu()" class="text-2xl bit-font hover:text-brand-purple">PROJECTS</a>
+        <a href="#lab" onclick="toggleMobileMenu()" class="text-2xl bit-font hover:text-brand-purple">R&D LAB</a>
+        <a href="#contact" onclick="toggleMobileMenu()" class="text-2xl bit-font hover:text-brand-purple">CONTACT</a>
+    </div>
+
+    <section class="min-h-screen flex items-center justify-center relative overflow-hidden pt-20">
+        <div class="text-center z-10 px-4">
+            <div class="mb-6 inline-flex items-center gap-3 border border-gray-800 px-4 py-1.5 rounded-full bg-black/50 backdrop-blur-sm">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+                <span class="text-xs font-mono tracking-widest text-gray-400 uppercase">System Online</span>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 tracking-tight bit-font glitch-text leading-tight" data-text="BENDING REALITY">
+                BENDING REALITY
+            </h1>
+            <p class="text-base md:text-lg text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed font-light">
+                We don't build products. We architect the inevitable future.<br>
+                <span class="text-brand-purple font-semibold">HHKED PRIVATE LIMITED</span> is the innovation engine for the next century.
+            </p>
+            <div class="flex flex-col md:flex-row gap-4 justify-center">
+                <button onclick="customAlert('Access Granted', 'Welcome to the HHKED ecosystem overview.')" class="bg-white text-black px-8 py-4 bit-font text-xs uppercase tracking-widest hover:bg-brand-purple transition-colors btn-clip">
+                    Explore Ecosystem
+                </button>
+                <button class="border border-gray-700 text-gray-300 px-8 py-4 bit-font text-xs uppercase tracking-widest hover:border-brand-purple hover:text-brand-purple transition-colors btn-clip">
+                    Read Manifesto
+                </button>
+            </div>
+        </div>
+        
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce text-gray-600">
+            <i class="fa-solid fa-arrow-down-long"></i>
+        </div>
+    </section>
+
+    <section class="py-24 border-t border-gray-900 reveal">
+        <div class="container mx-auto px-6 grid md:grid-cols-2 gap-12 items-center">
+            <div>
+                <div class="flex items-center gap-2 mb-4 text-brand-purple">
+                    <i class="fa-solid fa-terminal text-sm"></i>
+                    <span class="text-xs font-bold tracking-widest">ORIGIN STORY</span>
+                </div>
+                <h2 class="text-4xl bit-font mb-6 text-white">THE CODE <span class="text-brand-purple">//</span> DNA</h2>
+                <p class="text-gray-400 leading-7 mb-8 text-lg font-light">
+                    Originating from Uttar Pradesh, India, we are a collective of visionaries who refuse to accept current technological limitations. We operate in the shadows to bring light to the future.
+                </p>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-6 border border-gray-800 bg-brand-panel hover:border-brand-purple transition-colors group">
+                        <i class="fa-solid fa-cube text-brand-purple mb-4 text-xl group-hover:scale-110 transition-transform"></i>
+                        <h4 class="bit-font text-sm mb-1">HOLDING</h4>
+                        <p class="text-xs text-gray-500 font-sans">Parent Entity</p>
+                    </div>
+                    <div class="p-6 border border-gray-800 bg-brand-panel hover:border-brand-purple transition-colors group">
+                        <i class="fa-solid fa-network-wired text-brand-purple mb-4 text-xl group-hover:scale-110 transition-transform"></i>
+                        <h4 class="bit-font text-sm mb-1">INCUBATOR</h4>
+                        <p class="text-xs text-gray-500 font-sans">Venture Builder</p>
+                    </div>
+                </div>
+            </div>
+            <div class="relative h-full min-h-[300px] border border-gray-800 flex items-center justify-center bg-black">
+                <div class="absolute inset-0 p-6 opacity-30 overflow-hidden text-xs tech-font text-green-500 leading-relaxed">
+                    class HHKED extends Future {<br>
+                    &nbsp;&nbsp;constructor() {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;this.limit = null;<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;this.status = "UNSTOPPABLE";<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;this.origin = "UP_INDIA";<br>
+                    &nbsp;&nbsp;}<br>
+                    &nbsp;&nbsp;innovate() {<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;return new Reality();<br>
+                    &nbsp;&nbsp;}<br>
+                    }
+                </div>
+                <h3 class="text-6xl text-white bit-font z-10 drop-shadow-lg">UP/2026</h3>
+            </div>
+        </div>
+    </section>
+
+    <section id="vision" class="py-20 bg-brand-panel reveal">
+        <div class="container mx-auto px-6 text-center">
+            <span class="text-brand-purple text-xs font-bold tracking-[0.5em] uppercase block mb-6">Our Purpose</span>
+            <h2 class="text-3xl md:text-5xl bit-font mb-10 max-w-4xl mx-auto leading-normal">"TO RENDER THE IMPOSSIBLE, <br>ACCESSIBLE."</h2>
+            <div class="w-24 h-1 bg-brand-purple mx-auto"></div>
+        </div>
+    </section>
+
+    <section class="py-24 container mx-auto px-6 reveal">
+        <div class="flex flex-col md:flex-row gap-8">
+            <div class="flex-1 border border-gray-800 p-10 relative group hover:bg-gray-900 transition-all duration-500">
+                <div class="absolute top-8 right-8 p-0 opacity-20 group-hover:opacity-100 transition-opacity">
+                    <i class="fa-solid fa-chess-king text-3xl text-brand-purple"></i>
+                </div>
+                <span class="text-gray-500 tech-font text-xs tracking-widest">01 // FOUNDER & CEO</span>
+                <h3 class="text-2xl bit-font mt-4 text-white">ALOK JHA</h3>
+                <p class="text-brand-purple text-sm mb-6 font-medium">Agra, Uttar Pradesh</p>
+                <p class="text-gray-400 text-sm leading-7">
+                    The architect of the HHKED philosophy. Alok envisions a world where technology becomes indistinguishable from magic. He leads the strategic direction and corporate structure.
+                </p>
+                <div class="mt-8 border-t border-gray-800 pt-4 flex gap-4 text-gray-500">
+                    <i class="fa-brands fa-linkedin text-lg hover:text-white cursor-pointer transition-colors"></i>
+                    <i class="fa-brands fa-twitter text-lg hover:text-white cursor-pointer transition-colors"></i>
+                </div>
+            </div>
+
+            <div class="flex-1 border border-gray-800 p-10 relative group hover:bg-gray-900 transition-all duration-500">
+                <div class="absolute top-8 right-8 p-0 opacity-20 group-hover:opacity-100 transition-opacity">
+                    <i class="fa-solid fa-code text-3xl text-brand-purple"></i>
+                </div>
+                <span class="text-gray-500 tech-font text-xs tracking-widest">02 // FOUNDER & CTO</span>
+                <h3 class="text-2xl bit-font mt-4 text-white">SHAURYA TRIPATHI</h3>
+                <p class="text-brand-purple text-sm mb-6 font-medium">Gorakhpur, Uttar Pradesh</p>
+                <p class="text-gray-400 text-sm leading-7">
+                    The engine behind the machine. Shaurya translates abstract concepts into executable code and hardware. He oversees the R&D labs and the engineering stack.
+                </p>
+                <div class="mt-8 border-t border-gray-800 pt-4 flex gap-4 text-gray-500">
+                    <i class="fa-brands fa-github text-lg hover:text-white cursor-pointer transition-colors"></i>
+                    <i class="fa-brands fa-stack-overflow text-lg hover:text-white cursor-pointer transition-colors"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-12 border-y border-gray-900 bg-black reveal">
+        <div class="container mx-auto px-6">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center md:text-left">
+                <div>
+                    <h5 class="text-gray-600 text-xs font-bold uppercase tracking-widest mb-2">Registration No (CIN)</h5>
+                    <p class="tech-font text-brand-purple text-sm">U46524UP2026PTC241168</p>
+                </div>
+                <div>
+                    <h5 class="text-gray-600 text-xs font-bold uppercase tracking-widest mb-2">Incorporation Date</h5>
+                    <p class="tech-font text-white text-sm">13 JANUARY 2026</p>
+                </div>
+                <div>
+                    <h5 class="text-gray-600 text-xs font-bold uppercase tracking-widest mb-2">Registered Office</h5>
+                    <p class="tech-font text-white text-sm">Agra, Uttar Pradesh</p>
+                </div>
+                <div>
+                    <h5 class="text-gray-600 text-xs font-bold uppercase tracking-widest mb-2">Status</h5>
+                    <p class="bit-font text-green-500 text-sm flex items-center gap-2 justify-center md:justify-start">
+                        <i class="fa-solid fa-circle text-[8px] animate-pulse"></i> ACTIVE
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="py-20 container mx-auto px-6 reveal">
+        <div class="flex items-end justify-between border-b border-gray-800 pb-4 mb-12">
+            <h2 class="text-4xl md:text-6xl bit-font text-white">THE ECOSYSTEM</h2>
+            <span class="text-xs text-gray-500 hidden md:block tech-font">INITIATING PROTOCOLS...</span>
+        </div>
+    </section>
+
+    <section class="py-10 container mx-auto px-6 mb-12 reveal">
+        <div class="border-l-2 border-brand-purple pl-8 relative">
+            <div class="absolute -left-[9px] top-0 w-4 h-4 bg-brand-purple rounded-full shadow-[0_0_10px_rgba(216,180,254,0.6)]"></div>
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                <div>
+                    <h3 class="text-3xl bit-font text-white">AUSTEK INDIA</h3>
+                    <a href="https://austek.in" target="_blank" class="text-brand-purple hover:underline text-sm tech-font flex items-center gap-2 mt-1">
+                        www.austek.in <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </div>
+                <span class="bg-gray-800 text-white px-3 py-1 text-xs bit-font uppercase mt-4 md:mt-0 rounded-sm">Live Operational</span>
+            </div>
+            <div class="bg-brand-panel p-8 border border-gray-800 hover:border-white transition-all duration-300">
+                <div class="grid md:grid-cols-2 gap-10 items-center">
+                    <div>
+                        <p class="text-gray-300 mb-6 leading-relaxed">
+                            Precision engineering for the modern user. Austek manufactures high-end tech accessories that blend durability with futuristic aesthetics.
+                        </p>
+                        <ul class="text-sm text-gray-500 space-y-3 mb-6">
+                            <li class="flex items-center"><i class="fa-solid fa-check text-brand-purple mr-3"></i> Premium Materials</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-brand-purple mr-3"></i> Ergonomic Design</li>
+                            <li class="flex items-center"><i class="fa-solid fa-check text-brand-purple mr-3"></i> Indian Manufacturing</li>
+                        </ul>
+                    </div>
+                    <div class="h-40 bg-gradient-to-br from-gray-900 to-black flex items-center justify-center border border-gray-800 rounded">
+                        <i class="fa-solid fa-microchip text-6xl text-gray-800"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container mx-auto px-6 mb-24 reveal">
+        <div class="grid md:grid-cols-2 gap-8">
+            <div class="group border border-gray-800 p-10 hover:border-green-500/50 transition-all relative overflow-hidden bg-brand-panel/50">
+                <div class="absolute top-0 right-0 bg-yellow-600 text-black text-[10px] font-bold px-3 py-1 bit-font">COMING SOON</div>
+                <i class="fa-solid fa-tree text-3xl text-gray-600 mb-6 group-hover:text-green-500 transition-colors"></i>
+                <h3 class="text-2xl bit-font mb-2 text-white">REKAWUD</h3>
+                <p class="text-xs text-green-500 mb-4 uppercase tracking-wider font-bold">Sustainable Furniture</p>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    Reimagining waste. We manufacture premium wooden-finish furniture entirely from scrap plastic. 
+                    <br><strong class="text-white">Mission: Zero Trees Cut.</strong>
+                </p>
+            </div>
+
+            <div class="group border border-gray-800 p-10 hover:border-blue-500/50 transition-all relative overflow-hidden bg-brand-panel/50">
+                <div class="absolute top-0 right-0 bg-yellow-600 text-black text-[10px] font-bold px-3 py-1 bit-font">COMING SOON</div>
+                <i class="fa-solid fa-id-card text-3xl text-gray-600 mb-6 group-hover:text-blue-500 transition-colors"></i>
+                <h3 class="text-2xl bit-font mb-2 text-white">CARDSO</h3>
+                <p class="text-xs text-blue-500 mb-4 uppercase tracking-wider font-bold">Business OS</p>
+                <p class="text-gray-400 text-sm leading-relaxed">
+                    The last business card you'll ever need. An all-in-one app for virtual identity, transaction management, and professional networking.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-brand-dark border-t border-b border-gray-900 relative overflow-hidden reveal">
+        <div class="absolute top-1/2 left-0 transform -translate-y-1/2 whitespace-nowrap opacity-[0.03] text-[8rem] font-bold text-white select-none pointer-events-none bit-font">
+            REVOLUTION INNOVATION DISRUPTION
+        </div>
+        <div class="container mx-auto px-6 relative z-10 text-center">
+            <h2 class="text-5xl md:text-7xl bit-font text-white mb-4 drop-shadow-[0_0_15px_rgba(168,85,247,0.5)]">CLASSIFIED PROJECTS</h2>
+            <p class="text-gray-400 tech-font">Clearance Level: Public Preview</p>
+        </div>
+    </section>
+
+    <section class="py-20 container mx-auto px-6 reveal">
+        <div class="bg-gradient-to-r from-[#111] to-black border border-gray-800 p-10 md:p-16 rounded-sm relative overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-brand-purple blur-[100px] opacity-10"></div>
+            <div class="relative z-10">
+                <div class="flex items-center gap-4 mb-8">
+                    <i class="fa-solid fa-fire-flame-curved text-4xl text-orange-500"></i>
+                    <h3 class="text-4xl md:text-5xl bit-font text-white">CrePay</h3>
+                </div>
+                <div class="grid md:grid-cols-2 gap-16">
+                    <div>
+                        <h4 class="text-lg text-white mb-4 border-b border-gray-800 pb-2 inline-block font-semibold">The Problem</h4>
+                        <p class="text-gray-400 mb-8 leading-relaxed">Digital payments today rely on constant internet connectivity. No signal? No payment.</p>
+                        
+                        <h4 class="text-lg text-white mb-4 border-b border-gray-800 pb-2 inline-block font-semibold">The Solution</h4>
+                        <p class="text-gray-300 leading-relaxed">
+                            A wallet-based <span class="text-brand-purple font-semibold">Blockchain Technology</span> payment app that functions 
+                            <span class="text-white bg-brand-purple/20 px-2 py-0.5 rounded text-xs font-bold mx-1">COMPLETELY OFFLINE</span>.
+                        </p>
+                        <button onclick="customAlert('CrePay Beta', 'Beta access list is currently full. Check back in Q3 2026.')" class="mt-10 border border-white px-6 py-3 text-xs font-bold uppercase hover:bg-white hover:text-black transition-all tech-font">Join Waitlist</button>
+                    </div>
+                    <div class="flex items-center justify-center">
+                        <div class="relative w-48 h-48">
+                            <div class="absolute inset-0 border-4 border-brand-purple rounded-full animate-ping opacity-20"></div>
+                            <div class="absolute inset-4 border border-gray-600 bg-gray-900 rounded-full flex items-center justify-center">
+                                <i class="fa-solid fa-link text-5xl text-brand-purple"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 container mx-auto px-6 reveal">
+        <div class="flex flex-col-reverse md:flex-row gap-16 items-center">
+            <div class="w-full md:w-1/2">
+                 <div class="aspect-square bg-white/5 p-4 max-w-sm mx-auto relative group border border-gray-800">
+                    <div class="w-full h-full bg-black flex items-center justify-center overflow-hidden relative">
+                        <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#333 1px, transparent 1px); background-size: 10px 10px;"></div>
+                        
+                        <div class="text-center z-10 transition-transform duration-500 group-hover:scale-110">
+                            <i class="fa-solid fa-qrcode text-brand-purple text-8xl drop-shadow-[0_0_15px_rgba(216,180,254,0.5)]"></i>
+                        </div>
+                    </div>
+                 </div>
+            </div>
+            <div class="w-full md:w-1/2">
+                <div class="flex items-center gap-4 mb-8">
+                    <i class="fa-solid fa-eye-slash text-4xl text-brand-purple"></i>
+                    <h3 class="text-4xl md:text-5xl bit-font text-white">OST-X</h3>
+                </div>
+                <p class="text-xl text-white font-light mb-8">Extreme Data Sharing.</p>
+                <ul class="space-y-6 text-gray-400">
+                    <li class="flex items-start gap-4">
+                        <i class="fa-solid fa-bolt text-yellow-400 mt-1 text-lg"></i>
+                        <span class="leading-relaxed">Upload files up to <strong class="text-white">200MB</strong> instantly.</span>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <i class="fa-solid fa-qrcode text-white mt-1 text-lg"></i>
+                        <span class="leading-relaxed">Converts data into a dense, proprietary scannable image matrix.</span>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <i class="fa-solid fa-ban text-red-500 mt-1 text-lg"></i>
+                        <span class="leading-relaxed">No Storage. No Internet. No Traces.</span>
+                    </li>
+                    <li class="flex items-start gap-4">
+                        <i class="fa-solid fa-mobile-screen text-blue-400 mt-1 text-lg"></i>
+                        <span class="leading-relaxed">Instant device-to-device optical transfer.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-brand-panel reveal">
+        <div class="container mx-auto px-6">
+            <h4 class="text-center text-gray-500 text-xs font-bold tracking-[0.5em] mb-16">ENGINEERING ARSENAL</h4>
+            <div class="flex flex-wrap justify-center gap-10 md:gap-20 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
+                <i class="fa-brands fa-react text-5xl hover:text-blue-400 transition-colors"></i>
+                <i class="fa-brands fa-node text-5xl hover:text-green-500 transition-colors"></i>
+                <i class="fa-brands fa-python text-5xl hover:text-yellow-300 transition-colors"></i>
+                <i class="fa-brands fa-rust text-5xl hover:text-orange-500 transition-colors"></i>
+                <i class="fa-brands fa-ethereum text-5xl hover:text-gray-300 transition-colors"></i>
+                <i class="fa-solid fa-database text-5xl hover:text-brand-purple transition-colors"></i>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 container mx-auto px-6 reveal">
+        <h2 class="text-3xl bit-font mb-16 text-center text-white">THE TRAJECTORY</h2>
+        <div class="relative border-l border-brand-purple/30 ml-6 md:ml-1/2 space-y-16">
+            
+            <div class="relative pl-10 md:pl-0 group">
+                <div class="absolute -left-[7px] top-2 w-3.5 h-3.5 bg-brand-purple rounded-full shadow-[0_0_10px_rgba(216,180,254,0.8)]"></div>
+                <div class="md:w-1/2 md:pr-16 md:text-right md:ml-[-50%]">
+                    <span class="text-brand-purple font-bold text-sm tracking-wider mb-1 block tech-font">JAN 2026</span>
+                    <h4 class="text-white text-xl font-bold mb-2">Incorporation</h4>
+                    <p class="text-sm text-gray-400 leading-relaxed">HHKED Pvt Ltd officially registered in Agra. The foundation is laid.</p>
+                </div>
+            </div>
+
+            <div class="relative pl-10 group">
+                <div class="absolute -left-[7px] top-2 w-3.5 h-3.5 bg-gray-700 rounded-full group-hover:bg-brand-purple transition-colors"></div>
+                <div class="md:w-1/2 md:ml-16">
+                    <span class="text-gray-500 font-bold text-sm tracking-wider mb-1 block tech-font group-hover:text-brand-purple transition-colors">Q2 2026</span>
+                    <h4 class="text-white text-xl font-bold mb-2">CardSo & Rekawud Launch</h4>
+                    <p class="text-sm text-gray-400 leading-relaxed">Beta rollout of business ecosystem and sustainable furniture line.</p>
+                </div>
+            </div>
+
+            <div class="relative pl-10 md:pl-0 group">
+                <div class="absolute -left-[7px] top-2 w-3.5 h-3.5 bg-gray-700 rounded-full group-hover:bg-brand-purple transition-colors"></div>
+                <div class="md:w-1/2 md:pr-16 md:text-right md:ml-[-50%]">
+                    <span class="text-gray-500 font-bold text-sm tracking-wider mb-1 block tech-font group-hover:text-brand-purple transition-colors">2027</span>
+                    <h4 class="text-white text-xl font-bold mb-2">CrePay Deployment</h4>
+                    <p class="text-sm text-gray-400 leading-relaxed">Mass adoption of offline blockchain payments in rural India.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-20 bg-gray-900 reveal">
+        <div class="container mx-auto px-6 text-center">
+            <i class="fa-solid fa-scale-balanced text-4xl text-gray-500 mb-6"></i>
+            <h3 class="text-2xl bit-font text-white mb-6">CODE OF ETHICS</h3>
+            <p class="max-w-3xl mx-auto text-gray-400 leading-8 text-lg font-light">
+                We do not harvest data. We do not track without consent. 
+                Our technologies like <strong class="text-white">OST-X</strong> are built on the principle of <span class="text-brand-purple">Absolute Privacy</span>.
+                Rekawud ensures our physical footprint heals the planet rather than hurting it.
+            </p>
+        </div>
+    </section>
+
+    <section id="contact" class="py-24 container mx-auto px-6 relative reveal">
+        <div class="max-w-3xl mx-auto border border-gray-800 bg-brand-black p-10 md:p-14 relative shadow-2xl">
+            <div class="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-brand-purple"></div>
+            <div class="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-brand-purple"></div>
+            
+            <h2 class="text-3xl bit-font mb-10 text-center text-white">ENCRYPTED TRANSMISSION</h2>
+            
+            <form id="contactForm" onsubmit="handleForm(event)" class="space-y-8">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-3">Identifier</label>
+                    <input type="text" placeholder="NAME / ORG" class="w-full bg-brand-panel border-b border-gray-700 text-white p-4 focus:outline-none focus:border-brand-purple transition-colors tech-font text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-3">Comms Channel</label>
+                    <input type="email" placeholder="EMAIL" class="w-full bg-brand-panel border-b border-gray-700 text-white p-4 focus:outline-none focus:border-brand-purple transition-colors tech-font text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-3">Subject Protocol</label>
+                    <div class="relative">
+                        <select class="w-full bg-brand-panel border-b border-gray-700 text-white p-4 focus:outline-none appearance-none tech-font text-sm cursor-pointer hover:text-brand-purple">
+                            <option>Partnership Inquiry</option>
+                            <option>Investor Relations</option>
+                            <option>Career / Lab Access</option>
+                            <option>Report Anomaly</option>
+                        </select>
+                        <i class="fa-solid fa-caret-down absolute right-4 top-5 text-gray-500 pointer-events-none"></i>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-widest text-gray-500 mb-3">Data Packet</label>
+                    <textarea rows="4" placeholder="MESSAGE..." class="w-full bg-brand-panel border-b border-gray-700 text-white p-4 focus:outline-none focus:border-brand-purple transition-colors tech-font text-sm"></textarea>
+                </div>
+                
+                <button type="submit" class="w-full bg-white text-black py-4 bit-font text-sm uppercase hover:bg-brand-purple transition-colors btn-clip font-bold mt-4">
+                    TRANSMIT DATA
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <footer class="border-t border-gray-900 py-16 bg-black text-sm font-light">
+        <div class="container mx-auto px-6 grid md:grid-cols-4 gap-12">
+            <div>
+                <h4 class="text-white bit-font text-lg mb-6">HHKED PVT LTD</h4>
+                <p class="text-gray-600 mb-2 tech-font text-xs">CIN: U46524UP2026PTC241168</p>
+                <p class="text-gray-600 tech-font text-xs">Agra, Uttar Pradesh, India</p>
+            </div>
+            <div>
+                <h4 class="text-white bit-font mb-6 text-sm">SITEMAP</h4>
+                <ul class="text-gray-500 space-y-3">
+                    <li><a href="#" class="hover:text-brand-purple transition-colors">Home</a></li>
+                    <li><a href="#projects" class="hover:text-brand-purple transition-colors">Ventures</a></li>
+                    <li><a href="#lab" class="hover:text-brand-purple transition-colors">Research</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="text-white bit-font mb-6 text-sm">LEGAL</h4>
+                <ul class="text-gray-500 space-y-3">
+                    <li><a href="#" class="hover:text-brand-purple transition-colors">Privacy Policy</a></li>
+                    <li><a href="#" class="hover:text-brand-purple transition-colors">Terms of Service</a></li>
+                    <li><a href="#" class="hover:text-brand-purple transition-colors">Disclaimer</a></li>
+                </ul>
+            </div>
+            <div class="text-right flex flex-col justify-between h-full">
+                <div class="space-x-6">
+                    <i class="fa-brands fa-twitter text-gray-600 text-lg hover:text-white cursor-pointer transition-colors"></i>
+                    <i class="fa-brands fa-instagram text-gray-600 text-lg hover:text-white cursor-pointer transition-colors"></i>
+                    <i class="fa-brands fa-linkedin text-gray-600 text-lg hover:text-white cursor-pointer transition-colors"></i>
+                </div>
+                <p class="text-gray-700 mt-6 tech-font text-xs">&copy; 2026 HHKED. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <div onclick="customAlert('EASTER EGG FOUND', 'Code: 46524. You have eyes where others see nothing.')" class="fixed bottom-0 left-0 w-4 h-4 z-50 cursor-help opacity-0 hover:opacity-100 bg-red-500"></div>
+
+    <div class="fixed bottom-4 right-4 text-[0.6rem] tech-font text-gray-700 tracking-widest pointer-events-none z-40">
+        AUDIO: OFF
+    </div>
+
+
+    <script>
+        // --- 1. CANVAS BACKGROUND (DIGITAL SPHERE) ---
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+        
+        // Colors
+        const colors = ['#333333', '#444444', '#D8B4FE']; 
+
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.z = Math.random() * 2; // Depth simulation
+                this.size = Math.random() * 2;
+                this.speedX = (Math.random() - 0.5) * 0.5;
+                this.speedY = (Math.random() - 0.5) * 0.5;
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Wrap around screen
+                if (this.x < 0) this.x = width;
+                if (this.x > width) this.x = 0;
+                if (this.y < 0) this.y = height;
+                if (this.y > height) this.y = 0;
+
+                // Mouse interaction (repel)
+                const dx = this.x - mouse.x;
+                const dy = this.y - mouse.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < 100) {
+                    this.x += dx * 0.05;
+                    this.y += dy * 0.05;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        // Initialize Particles
+        for (let i = 0; i < 150; i++) {
+            particles.push(new Particle());
+        }
+
+        // Connecting Lines (Constellation effect)
+        function drawLines() {
+            let maxDist = 100;
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let dist = Math.sqrt(dx*dx + dy*dy);
+
+                    if (dist < maxDist) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(168, 85, 247, ${1 - dist/maxDist * 0.2})`; // Purple tint
+                        ctx.lineWidth = 0.5;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        // Animation Loop
+        let mouse = { x: -1000, y: -1000 };
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // Draw faint grid
+            ctx.strokeStyle = 'rgba(255,255,255,0.02)';
+            ctx.beginPath();
+            for(let i=0; i<width; i+=100){ ctx.moveTo(i,0); ctx.lineTo(i,height); }
+            for(let i=0; i<height; i+=100){ ctx.moveTo(0,i); ctx.lineTo(width,i); }
+            ctx.stroke();
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            drawLines();
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        animate();
+
+
+        // --- 2. CUSTOM UI SYSTEM ---
+        function customAlert(title, message) {
+            const ui = document.getElementById('ui-layer');
+            document.getElementById('ui-title').innerText = title;
+            document.getElementById('ui-message').innerText = message;
+            
+            ui.classList.add('active');
+        }
+
+        function closeUI() {
+            document.getElementById('ui-layer').classList.remove('active');
+        }
+
+        function showContact() {
+            document.querySelector('#contact').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function handleForm(e) {
+            e.preventDefault();
+            customAlert("TRANSMISSION SUCCESSFUL", "Your data packet has been encrypted and sent to HHKED servers. Stand by for response.");
+            e.target.reset();
+        }
+
+        // --- 3. MOBILE MENU ---
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            if (menu.classList.contains('translate-x-full')) {
+                menu.classList.remove('translate-x-full');
+            } else {
+                menu.classList.add('translate-x-full');
+            }
+        }
+
+        // --- 4. SCROLL REVEAL OBSERVER ---
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            observer.observe(el);
+        });
+
+    </script>
+</body>
+</html>

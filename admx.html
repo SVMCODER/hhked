@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HHKED // ADMIN COMMAND</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    
+    <style>
+        body { background-color: #000; color: #fff; font-family: 'Inter', sans-serif; }
+        .panel { background: #111; border: 1px solid #333; border-radius: 12px; }
+        input, textarea, select { background: #080808; border: 1px solid #333; color: white; padding: 10px; width: 100%; outline: none; border-radius: 6px; }
+        input:focus, textarea:focus { border-color: #a855f7; }
+    </style>
+</head>
+<body class="bg-black min-h-screen">
+
+    <div id="login-screen" class="fixed inset-0 z-50 bg-black flex items-center justify-center">
+        <div class="w-full max-w-md p-8 border border-gray-800 rounded-2xl bg-[#0a0a0a] text-center">
+            <h2 class="text-2xl font-bold text-white mb-2">COMMAND ACCESS</h2>
+            <p class="text-purple-500 text-xs font-mono mb-6">RESTRICTED AREA</p>
+            <form id="login-form" class="space-y-4">
+                <input type="email" id="email" placeholder="Operator ID" required>
+                <input type="password" id="password" placeholder="Passkey" required>
+                <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white py-3 rounded font-bold transition-all">AUTHENTICATE</button>
+            </form>
+            <p id="login-error" class="text-red-500 text-xs mt-4 hidden"></p>
+        </div>
+    </div>
+
+    <div id="dashboard" class="hidden container mx-auto px-6 py-12">
+        <header class="flex justify-between items-center mb-12 border-b border-gray-800 pb-6">
+            <h1 class="text-3xl font-bold">HHKED <span class="text-purple-500">ADMIN</span></h1>
+            <button onclick="logout()" class="text-xs text-red-500 border border-red-900 px-4 py-2 hover:bg-red-900/20">ABORT SESSION</button>
+        </header>
+
+        <div class="grid lg:grid-cols-3 gap-8">
+            
+            <div class="lg:col-span-2 space-y-8">
+                <div class="panel p-6">
+                    <h3 class="text-xl font-bold mb-6 flex items-center gap-2"><i class="fa-solid fa-pen-nib text-purple-500"></i> New Transmission</h3>
+                    <form id="post-form" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <select id="p-type">
+                                <option value="blog">Blog Post</option>
+                                <option value="news">News Update</option>
+                                <option value="community">Community Thread</option>
+                            </select>
+                            <input type="text" id="p-image" placeholder="Image URL (Optional)">
+                        </div>
+                        <input type="text" id="p-title" placeholder="Title / Headline" required>
+                        <textarea id="p-content" rows="6" placeholder="Main Content..." required></textarea>
+                        <button type="submit" class="bg-white text-black px-6 py-2 font-bold hover:bg-gray-200 w-full rounded">UPLOAD TO NETWORK</button>
+                    </form>
+                </div>
+
+                <div class="panel p-6">
+                    <h3 class="text-lg font-bold mb-4">Active Transmissions</h3>
+                    <div id="posts-list" class="space-y-2 max-h-64 overflow-y-auto">
+                        </div>
+                </div>
+            </div>
+
+            <div class="space-y-8">
+                <div class="panel p-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-2 bg-green-900/20 text-green-500 text-xs font-bold border-l border-b border-green-900">INVESTMENTS</div>
+                    <h3 class="text-lg font-bold mb-4">Funding Signals</h3>
+                    <div id="invest-list" class="space-y-4 max-h-80 overflow-y-auto pr-2">
+                        <div class="text-gray-500 text-sm">Scanning...</div>
+                    </div>
+                </div>
+
+                <div class="panel p-6">
+                    <h3 class="text-lg font-bold mb-4">Incoming Comms</h3>
+                    <div id="contact-list" class="space-y-4 max-h-80 overflow-y-auto pr-2">
+                        <div class="text-gray-500 text-sm">Scanning...</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // 1. CONFIG
+        const firebaseConfig = { /* PASTE YOUR CONFIG HERE */ 
+             apiKey: "AIzaSyAJM8JYnc72moeA4KbXp6SIQaTwVDXLOi4",
+    authDomain: "austek-india.firebaseapp.com",
+    databaseURL: "https://austek-india-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "austek-india",
+    storageBucket: "austek-india.firebasestorage.app",
+    messagingSenderId: "592682307409",
+    appId: "1:592682307409:web:06b722cd6cf0ce4baf8d70",
+    measurementId: "G-LJKEB6J5VX"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // 2. AUTH LOGIC
+        const loginScreen = document.getElementById('login-screen');
+        const dashboard = document.getElementById('dashboard');
+
+        // Check login status
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                if(user.email === 'shaurya@loves.ojash') {
+                    loginScreen.classList.add('hidden');
+                    dashboard.classList.remove('hidden');
+                    loadDashboardData();
+                } else {
+                    alert("Unauthorized ID");
+                    auth.signOut();
+                }
+            } else {
+                loginScreen.classList.remove('hidden');
+                dashboard.classList.add('hidden');
+            }
+        });
+
+        // Handle Login Form
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            
+            // Hardcoded check for extra safety layer before hitting Firebase
+            if(email === "shaurya@loves.ojash" && pass === "Ojashwi0508") {
+                 auth.signInWithEmailAndPassword(email, pass).catch(error => {
+                     // If user doesn't exist in Firebase yet, CREATE them automatically (Dev helper)
+                     if(error.code === 'auth/user-not-found') {
+                         auth.createUserWithEmailAndPassword(email, pass).then(() => location.reload());
+                     } else {
+                         document.getElementById('login-error').innerText = error.message;
+                         document.getElementById('login-error').classList.remove('hidden');
+                     }
+                 });
+            } else {
+                document.getElementById('login-error').innerText = "INVALID CREDENTIALS";
+                document.getElementById('login-error').classList.remove('hidden');
+            }
+        });
+
+        function logout() { auth.signOut(); }
+
+        // 3. DASHBOARD LOGIC
+        
+        // Create Post
+        document.getElementById('post-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    
+    const type = document.getElementById('p-type').value;
+    const title = document.getElementById('p-title').value;
+    const content = document.getElementById('p-content').value;
+    const image = document.getElementById('p-image').value;
+    
+    db.collection('posts').add({
+            type,
+            title,
+            content,
+            image,
+            views: 0,
+            createdAt: Date.now(), // ✅ ALWAYS EXISTS
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        })
+        .then(() => {
+            alert('Transmission Sent');
+            document.getElementById('post-form').reset();
+            loadDashboardData();
+        })
+        .catch(err => console.error('ADMIN POST ERROR:', err));
+});
+        
+
+        function loadDashboardData() {
+            // Load Posts
+            db.collection('posts').orderBy('timestamp', 'desc').limit(10).onSnapshot(snap => {
+                const list = document.getElementById('posts-list');
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    list.innerHTML += `<div class="bg-[#050505] p-2 border border-gray-800 text-xs flex justify-between">
+                        <span class="text-purple-400">[${d.type.toUpperCase()}]</span> 
+                        <span class="truncate w-1/2 text-gray-300">${d.title}</span>
+                        <span class="text-gray-600">${d.views} views</span>
+                    </div>`;
+                });
+            });
+
+            // Load Investments (assuming collection name 'investments')
+            db.collection('investments').orderBy('timestamp', 'desc').onSnapshot(snap => {
+                const list = document.getElementById('invest-list');
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    list.innerHTML += `<div class="bg-[#080808] p-3 border border-gray-800 rounded">
+                        <div class="text-purple-500 font-bold text-sm">${d.name}</div>
+                        <div class="text-gray-400 text-xs">${d.email}</div>
+                        <div class="text-gray-500 text-xs mt-1 border-t border-gray-800 pt-1">${d.message}</div>
+                    </div>`;
+                });
+            });
+
+            // Load Contacts
+             db.collection('contacts').orderBy('timestamp', 'desc').onSnapshot(snap => {
+                const list = document.getElementById('contact-list');
+                list.innerHTML = '';
+                snap.forEach(doc => {
+                    const d = doc.data();
+                    list.innerHTML += `<div class="bg-[#080808] p-3 border border-gray-800 rounded">
+                        <div class="text-white font-bold text-sm">${d.name}</div>
+                        <div class="text-gray-400 text-xs">${d.email}</div>
+                        <div class="text-gray-500 text-xs mt-1">${d.message}</div>
+                    </div>`;
+                });
+            });
+        }
+    </script>
+</body>
+</html>
